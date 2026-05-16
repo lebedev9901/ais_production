@@ -1,0 +1,30 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Models\Site;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<Site>
+ */
+class SiteFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'name' => fake()->company(),
+            'code' => fake()->unique()->slug(),
+            'subdomain' => fake()->unique()->slug(),
+            'city' => fake()->city(),
+            'address' => fake()->address(),
+            'is_active' => true,
+            'sync_enabled' => false,
+        ];
+    }
+}

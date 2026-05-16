@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Site;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -25,12 +26,50 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'site_id' => Site::factory(),
+
+            'full_name' => fake()->name(),
+
+            'personnel_number' => fake()->unique()->numerify('####'),
+
+            'login' => fake()->unique()->userName(),
+
+            'password' => Hash::make('password'),
+
+            'pin' => Hash::make('2115'),
+
+            'role' => 'worker',
+
+            'is_active' => true,
         ];
+    }
+
+    public function worker(): static
+    {
+        return $this->state(fn () => [
+            'role' => 'worker'
+        ]);
+    }
+    
+    public function master(): static
+    {
+        return $this->state(fn () => [
+            'role' => 'master',
+        ]);
+    }
+
+    public function manager(): static
+    {
+        return $this->state(fn () => [
+            'role' => 'site_manager',
+        ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn () => [
+            'role' => 'admin',
+        ]);
     }
 
     /**

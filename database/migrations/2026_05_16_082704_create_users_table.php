@@ -13,12 +13,37 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
+            $table->foreignId('site_id')
+            ->nullable()
+            ->constrained('sites')
+            ->nullOnDelete();
+
+            $table->string('full_name');
+
+            $table->string('personnel_number')->nullable();
+            $table->string('login')->nullable()->unique();
+
+            $table->string('email')->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('password')->nullable();
+            $table->string('pin')->nullable();
+
+            $table->enum('role', [
+                'admin',
+                'global_meneger',
+                'site_manager',
+                'master',
+                'worker',
+                'storekeeper',
+                'quality_control'
+            ])->default('worker');
+
+            $table->boolean('is_active')->default(true);
             $table->rememberToken();
+            $table->timestamp('last_login_at')->nullable();
             $table->timestamps();
+
+            $table->unique(['site_id', 'personnel_number']);
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

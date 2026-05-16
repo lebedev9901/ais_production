@@ -19,9 +19,16 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'full_name',
         'email',
         'password',
+        'site_id',
+        'personnel_number',
+        'login',
+        'pin',
+        'role',
+        'is_active',
+        'last_login_at',
     ];
 
     /**
@@ -31,6 +38,7 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'password',
+        'pin',
         'remember_token',
     ];
 
@@ -46,4 +54,46 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function site()
+    {
+        return $this->belongsTo(Site::class);
+    }
+
+    public function isWorker(): bool
+    {
+        return $this->role === 'worker';
+    }
+
+    public function createdTasks()
+    {
+        return $this->hasMany(ProductionTask::class, 'created_by');
+    }
+
+    public function masterTasks()
+    {
+        return $this->hasMany(ProductionTask::class, 'master_id');
+    }
+
+    public function workerTasks()
+    {
+        return $this->hasMany(ProductionTask::class, 'worker_id');
+    }
+
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+    public function unreadNotifications()
+    {
+        return $this->hasMany(Notification::class)
+            ->where('is_read', false);
+    }
+
+    public function teams()
+    {
+        return $this->belongsToMany(Team::class, 'team_user')->withTimestamps();
+    }
+
 }
